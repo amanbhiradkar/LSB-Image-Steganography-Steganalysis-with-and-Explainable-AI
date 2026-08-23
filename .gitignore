@@ -1,0 +1,114 @@
+# =====================================
+# Python
+# =====================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+
+# =====================================
+# Virtual Environment
+# =====================================
+.venv/
+venv/
+env/
+ENV/
+
+# =====================================
+# Environment Variables
+# =====================================
+.env
+.env.*
+
+# =====================================
+# Logs
+# =====================================
+logs/
+*.log
+
+# =====================================
+# Reports & Generated Output
+# =====================================
+reports/
+outputs/
+uploads/
+
+# =====================================
+# Datasets (Training Data)
+# =====================================
+# Training datasets
+datasets/
+
+# Do NOT ignore the dataset module
+# dataset/
+
+# =====================================
+# Testing Cache
+# =====================================
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# =====================================
+# Jupyter Notebook
+# =====================================
+.ipynb_checkpoints/
+
+# =====================================
+# VS Code / PyCharm
+# =====================================
+.vscode/
+.idea/
+
+# =====================================
+# OS Files
+# =====================================
+.DS_Store
+Thumbs.db
+
+# =====================================
+# Build & Packaging
+# =====================================
+build/
+dist/
+*.egg-info/
+*.egg
+
+# =====================================
+# Temporary Files
+# =====================================
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+
+# =====================================
+# Machine Learning Models (Optional)
+# Uncomment these if your trained models
+# are too large to upload.
+# =====================================
+# *.keras
+# *.h5
+# *.pth
+# *.pt
+# *.pkl
+# *.joblib
+
+# =====================================
+# Miscellaneous
+# =====================================
+.cache/
+# Development / AI handoff files
+gui/CHANGELOG.md
+gui/NEXT_STEPS.md
+gui/PROJECT_STATE.json
+gui/SESSION_HANDOFF.md
+gui/utils/dummy_data.py
+
+# Test/sample files
+test_files/
+# Test/sample files
+test_files/

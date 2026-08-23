@@ -1,0 +1,506 @@
+[
+  {
+    "file_name": "quarterly_budget_confidential.pdf",
+    "date": "2026-07-22 11:20:15",
+    "file_type": "Documents",
+    "file_size": "2.4 MB",
+    "status": "Threat",
+    "threat_level": "Critical",
+    "confidence": "94.2%",
+    "sha256": "8f3c2e1a9b8d7c6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e",
+    "entropy": 7.98,
+    "metadata_status": "Anomalous (Author field contains Base64 encoded payload)",
+    "lsb_analysis": "Bit plane 0 shows abnormal statistical distribution in text sections.",
+    "noise_analysis": "LSB stego-noise verified in page 3 images.",
+    "ai_prediction": "94.2% Probability of Stego-payload (StegoPy-LSB Detector)",
+    "recommendation": "CRITICAL: Quarantining file is recommended. Steganographic payload detected. Structural signature mismatch."
+  },
+  {
+    "file_name": "company_logo_v3.png",
+    "date": "2026-07-22 09:45:12",
+    "file_type": "Images",
+    "file_size": "840 KB",
+    "status": "Safe",
+    "threat_level": "None",
+    "confidence": "99.8%",
+    "sha256": "3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b",
+    "entropy": 4.12,
+    "metadata_status": "Clean (Standard EXIF headers matching output device)",
+    "lsb_analysis": "Uniform bit plane distribution. No evidence of LSB substitution.",
+    "noise_analysis": "Normal sensor noise levels detected.",
+    "ai_prediction": "0.2% Stego Probability",
+    "recommendation": "SAFE: No hidden information detected. Suitable for distribution."
+  },
+  {
+    "file_name": "leaked_voice_recording.wav",
+    "date": "2026-07-21 17:30:44",
+    "file_type": "Audio",
+    "file_size": "15.6 MB",
+    "status": "Threat",
+    "threat_level": "High",
+    "confidence": "88.7%",
+    "sha256": "c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5",
+    "entropy": 7.82,
+    "metadata_status": "Anomalous (ID3 fields contain padded trailing bytes)",
+    "lsb_analysis": "Phase coding steganography detected at frequency bands 2-4 kHz.",
+    "noise_analysis": "Elevated noise floor mismatch in high-frequency spectrum.",
+    "ai_prediction": "88.7% Probability of Stego-payload (Echo-Hiding Detector)",
+    "recommendation": "WARNING: Hidden data detected. Echo-hiding stego-algorithm detected. Possible embedded telemetry."
+  },
+  {
+    "file_name": "system_config_backup.txt",
+    "date": "2026-07-21 14:02:11",
+    "file_type": "Text",
+    "file_size": "14 KB",
+    "status": "Suspicious",
+    "threat_level": "Medium",
+    "confidence": "65.5%",
+    "sha256": "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b",
+    "entropy": 6.85,
+    "metadata_status": "Clean (UTF-8 Plain Text)",
+    "lsb_analysis": "Zero-width spaces steganography (SNOW algorithm) suspected in blank spaces.",
+    "noise_analysis": "N/A for Text File",
+    "ai_prediction": "65.5% Probability of Stego-payload (Whitespace Detector)",
+    "recommendation": "SUSPICIOUS: Invisible white spaces / zero-width characters detected in text structure. Check line-endings."
+  },
+  {
+    "file_name": "promotional_clip.mp4",
+    "date": "2026-07-20 10:11:55",
+    "file_type": "Video",
+    "file_size": "42.1 MB",
+    "status": "Safe",
+    "threat_level": "None",
+    "confidence": "99.9%",
+    "sha256": "f9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8",
+    "entropy": 5.45,
+    "metadata_status": "Clean (Standard H.264 video atom structure)",
+    "lsb_analysis": "No anomalies found in motion vector coefficients.",
+    "noise_analysis": "Normal quantization parameter variances.",
+    "ai_prediction": "0.1% Stego Probability",
+    "recommendation": "SAFE: No steganography flags triggered."
+  },
+  {
+    "file_name": "employee_roster_dec2025.xlsx",
+    "date": "2026-07-19 16:40:22",
+    "file_type": "Documents",
+    "file_size": "1.2 MB",
+    "status": "Suspicious",
+    "threat_level": "Low",
+    "confidence": "52.3%",
+    "sha256": "e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e3d2",
+    "entropy": 6.12,
+    "metadata_status": "Anomalous (Contains hidden worksheet marked as 'xl/veryHidden')",
+    "lsb_analysis": "N/A for spreadsheet files",
+    "noise_analysis": "N/A for spreadsheet files",
+    "ai_prediction": "52.3% Probability of Hidden Worksheet Payload",
+    "recommendation": "SUSPICious: File contains deep-hidden sheets. Review sheets containing cell formulas pointing to cell references out-of-range."
+  },
+  {
+    "file_name": "img1_stego.png",
+    "file_path": "D:\\Combined Stego dataset\\test\\stego\\img1_stego.png",
+    "file_size": "322.1 KB",
+    "file_type": "Images",
+    "sha256": "32c57bb9bea925273096e65ba57343a9acc9c92146a8299950932e5b0fe40c59",
+    "date": "2026-07-22 14:44:10",
+    "status": "Threat",
+    "threat_level": "Critical",
+    "confidence": "98.7%",
+    "entropy": 0.9992,
+    "metadata_status": "Dimensions: 512\u00d7512px, 4 channel(s), 322.1 KB",
+    "lsb_analysis": "LSB-0: 48.38%  LSB-1: 51.62%  Entropy: 0.9992  \u2014  ANOMALOUS \u2014 possible LSB substitution",
+    "noise_analysis": "Histogram anomaly score: 1.0000  \u2014  ELEVATED \u2014 histogram irregularities detected",
+    "ai_prediction": "ML Classification: Clean  \u2014  Confidence: 6933.0%",
+    "ml_prediction": "ML Classification: Clean  \u2014  Confidence: 6933.0%",
+    "dl_prediction": "DL model output not provided by backend for this file type.",
+    "recommendation": "CRITICAL: Steganographic payload detected in image with 98.7% confidence. Histogram analysis confirms channel-level anomalies. Quarantine the file immediately and initiate forensic analysis. Do not execute or distribute.",
+    "detector_used": "Image Steganography Detector",
+    "execution_time": "9.33s",
+    "report_path": "D:\\SteganographyDetector-main 2\\reports\\stegdetect_img1_stego_20260722_144410.json",
+    "_raw_analysis": {
+      "success": true,
+      "file_type": "image",
+      "detector_used": "image_detector.analyze_image",
+      "analysis_result": {
+        "steganography_detected": true,
+        "confidence": 98.68,
+        "analysis": {
+          "width": 512,
+          "height": 512,
+          "channels": 4,
+          "file_size": 329855,
+          "lsb_zero_percentage": 48.3776,
+          "lsb_one_percentage": 51.6224,
+          "lsb_entropy": 0.99924,
+          "histogram_anomaly_score": 1.0
+        },
+        "message": "Possible steganographic modification detected."
+      },
+      "ml_prediction": {
+        "prediction": 0,
+        "prediction_label": "Clean",
+        "confidence": 69.33,
+        "probabilities": {
+          "clean": 0.6933,
+          "stego": 0.3067
+        }
+      }
+    }
+  },
+  {
+    "file_name": "img9_stego.png",
+    "file_path": "D:\\Combined Stego dataset\\test\\stego\\img9_stego.png",
+    "file_size": "272.0 KB",
+    "file_type": "Images",
+    "sha256": "cf983a255bd65228f9356e4c69488350a84c494aefa21c81d639b42523267ad8",
+    "date": "2026-07-22 14:44:52",
+    "status": "Threat",
+    "threat_level": "Critical",
+    "confidence": "98.6%",
+    "entropy": 0.9992,
+    "metadata_status": "Dimensions: 512\u00d7512px, 4 channel(s), 272.0 KB",
+    "lsb_analysis": "LSB-0: 48.32%  LSB-1: 51.68%  Entropy: 0.9992  \u2014  ANOMALOUS \u2014 possible LSB substitution",
+    "noise_analysis": "Histogram anomaly score: 1.0000  \u2014  ELEVATED \u2014 histogram irregularities detected",
+    "ai_prediction": "ML Classification: Clean  \u2014  Confidence: 6867.0%",
+    "ml_prediction": "ML Classification: Clean  \u2014  Confidence: 6867.0%",
+    "dl_prediction": "DL model output not provided by backend for this file type.",
+    "recommendation": "CRITICAL: Steganographic payload detected in image with 98.6% confidence. Histogram analysis confirms channel-level anomalies. Quarantine the file immediately and initiate forensic analysis. Do not execute or distribute.",
+    "detector_used": "Image Steganography Detector",
+    "execution_time": "0.44s",
+    "report_path": "D:\\SteganographyDetector-main 2\\reports\\stegdetect_img9_stego_20260722_144452.json",
+    "_raw_analysis": {
+      "success": true,
+      "file_type": "image",
+      "detector_used": "image_detector.analyze_image",
+      "analysis_result": {
+        "steganography_detected": true,
+        "confidence": 98.63,
+        "analysis": {
+          "width": 512,
+          "height": 512,
+          "channels": 4,
+          "file_size": 278510,
+          "lsb_zero_percentage": 48.3189,
+          "lsb_one_percentage": 51.6811,
+          "lsb_entropy": 0.999184,
+          "histogram_anomaly_score": 1.0
+        },
+        "message": "Possible steganographic modification detected."
+      },
+      "ml_prediction": {
+        "prediction": 0,
+        "prediction_label": "Clean",
+        "confidence": 68.67,
+        "probabilities": {
+          "clean": 0.6867,
+          "stego": 0.3133
+        }
+      }
+    }
+  },
+  {
+    "file_name": "img9_stego.png",
+    "file_path": "D:\\Combined Stego dataset\\test\\stego\\img9_stego.png",
+    "file_size": "272.0 KB",
+    "file_type": "Images",
+    "sha256": "cf983a255bd65228f9356e4c69488350a84c494aefa21c81d639b42523267ad8",
+    "date": "2026-07-22 14:47:39",
+    "status": "Threat",
+    "threat_level": "Critical",
+    "confidence": "98.6%",
+    "entropy": 0.9992,
+    "metadata_status": "Dimensions: 512\u00d7512px, 4 channel(s), 272.0 KB",
+    "lsb_analysis": "LSB-0: 48.32%  LSB-1: 51.68%  Entropy: 0.9992  \u2014  ANOMALOUS \u2014 possible LSB substitution",
+    "noise_analysis": "Histogram anomaly score: 1.0000  \u2014  ELEVATED \u2014 histogram irregularities detected",
+    "ai_prediction": "ML Classification: Clean  \u2014  Confidence: 6867.0%",
+    "ml_prediction": "ML Classification: Clean  \u2014  Confidence: 6867.0%",
+    "dl_prediction": "DL model output not provided by backend for this file type.",
+    "recommendation": "CRITICAL: Steganographic payload detected in image with 98.6% confidence. Histogram analysis confirms channel-level anomalies. Quarantine the file immediately and initiate forensic analysis. Do not execute or distribute.",
+    "detector_used": "Image Steganography Detector",
+    "execution_time": "2.14s",
+    "report_path": "D:\\SteganographyDetector-main 2\\reports\\stegdetect_img9_stego_20260722_144739.json",
+    "_raw_analysis": {
+      "success": true,
+      "file_type": "image",
+      "detector_used": "image_detector.analyze_image",
+      "analysis_result": {
+        "steganography_detected": true,
+        "confidence": 98.63,
+        "analysis": {
+          "width": 512,
+          "height": 512,
+          "channels": 4,
+          "file_size": 278510,
+          "lsb_zero_percentage": 48.3189,
+          "lsb_one_percentage": 51.6811,
+          "lsb_entropy": 0.999184,
+          "histogram_anomaly_score": 1.0
+        },
+        "message": "Possible steganographic modification detected."
+      },
+      "ml_prediction": {
+        "prediction": 0,
+        "prediction_label": "Clean",
+        "confidence": 68.67,
+        "probabilities": {
+          "clean": 0.6867,
+          "stego": 0.3133
+        }
+      }
+    }
+  },
+  {
+    "file_name": "img22_stego.png",
+    "file_path": "D:\\Combined Stego dataset\\test\\stego\\img22_stego.png",
+    "file_size": "317.0 KB",
+    "file_type": "Images",
+    "sha256": "8870a495e08621f55df8ab702bb30cd600fa25380d46a7d86f90422f855d7d2b",
+    "date": "2026-07-22 14:48:38",
+    "status": "Threat",
+    "threat_level": "Critical",
+    "confidence": "99.5%",
+    "entropy": 0.9999,
+    "metadata_status": "Dimensions: 512\u00d7512px, 4 channel(s), 317.0 KB",
+    "lsb_analysis": "LSB-0: 49.33%  LSB-1: 50.67%  Entropy: 0.9999  \u2014  ANOMALOUS \u2014 possible LSB substitution",
+    "noise_analysis": "Histogram anomaly score: 1.0000  \u2014  ELEVATED \u2014 histogram irregularities detected",
+    "ai_prediction": "ML Classification: Clean  \u2014  Confidence: 6900.0%",
+    "ml_prediction": "ML Classification: Clean  \u2014  Confidence: 6900.0%",
+    "dl_prediction": "DL model output not provided by backend for this file type.",
+    "recommendation": "CRITICAL: Steganographic payload detected in image with 99.5% confidence. Histogram analysis confirms channel-level anomalies. Quarantine the file immediately and initiate forensic analysis. Do not execute or distribute.",
+    "detector_used": "Image Steganography Detector",
+    "execution_time": "2.09s",
+    "report_path": "D:\\SteganographyDetector-main 2\\reports\\stegdetect_img22_stego_20260722_144838.json",
+    "_raw_analysis": {
+      "success": true,
+      "file_type": "image",
+      "detector_used": "image_detector.analyze_image",
+      "analysis_result": {
+        "steganography_detected": true,
+        "confidence": 99.46,
+        "analysis": {
+          "width": 512,
+          "height": 512,
+          "channels": 4,
+          "file_size": 324579,
+          "lsb_zero_percentage": 49.3309,
+          "lsb_one_percentage": 50.6691,
+          "lsb_entropy": 0.999871,
+          "histogram_anomaly_score": 1.0
+        },
+        "message": "Possible steganographic modification detected."
+      },
+      "ml_prediction": {
+        "prediction": 0,
+        "prediction_label": "Clean",
+        "confidence": 69.0,
+        "probabilities": {
+          "clean": 0.69,
+          "stego": 0.31
+        }
+      }
+    }
+  },
+  {
+    "file_name": "134234650617102991.jpg",
+    "file_path": "C:\\Users\\amanb\\OneDrive\\Pictures\\134234650617102991.jpg",
+    "file_size": "2.2 MB",
+    "file_type": "Images",
+    "sha256": "7281f92e4aa3b22cc73ca9b5dc117ec8d9730555cb01902c901ecccb9569db37",
+    "date": "2026-07-22 14:51:17",
+    "status": "Threat",
+    "threat_level": "Medium",
+    "confidence": "67.0%",
+    "entropy": 1.0,
+    "metadata_status": "Dimensions: 3840\u00d72160px, 3 channel(s), 2.2 MB",
+    "lsb_analysis": "LSB-0: 49.99%  LSB-1: 50.01%  Entropy: 1.0000  \u2014  ANOMALOUS \u2014 possible LSB substitution",
+    "noise_analysis": "Histogram anomaly score: 0.0581  \u2014  Normal",
+    "ai_prediction": "ML Classification: Clean  \u2014  Confidence: 6233.0%",
+    "ml_prediction": "ML Classification: Clean  \u2014  Confidence: 6233.0%",
+    "dl_prediction": "DL model output not provided by backend for this file type.",
+    "recommendation": "CRITICAL: Steganographic payload detected in image with 67.0% confidence. Quarantine the file immediately and initiate forensic analysis. Do not execute or distribute.",
+    "detector_used": "Image Steganography Detector",
+    "execution_time": "0.42s",
+    "report_path": "D:\\SteganographyDetector-main 2\\reports\\stegdetect_134234650617102991_20260722_145117.json",
+    "_raw_analysis": {
+      "success": true,
+      "file_type": "image",
+      "detector_used": "image_detector.analyze_image",
+      "analysis_result": {
+        "steganography_detected": true,
+        "confidence": 67.02,
+        "analysis": {
+          "width": 3840,
+          "height": 2160,
+          "channels": 3,
+          "file_size": 2261632,
+          "lsb_zero_percentage": 49.9877,
+          "lsb_one_percentage": 50.0123,
+          "lsb_entropy": 1.0,
+          "histogram_anomaly_score": 0.058098
+        },
+        "message": "Possible steganographic modification detected."
+      },
+      "ml_prediction": {
+        "prediction": 0,
+        "prediction_label": "Clean",
+        "confidence": 62.33,
+        "probabilities": {
+          "clean": 0.6233,
+          "stego": 0.3767
+        }
+      }
+    }
+  },
+  {
+    "file_name": "img39_stego.png",
+    "file_path": "E:\\new\\SteganographyDetector\\datasets\\Combined Stego dataset\\test\\stego\\img39_stego.png",
+    "file_size": "238.6 KB",
+    "file_type": "Images",
+    "sha256": "b8e5f7eabf73796a08703dfd60d9b89f0345553db7509407934cf99b2962e339",
+    "date": "2026-07-28 15:30:38",
+    "status": "Threat",
+    "threat_level": "Critical",
+    "confidence": "98.7%",
+    "entropy": 0.9993,
+    "metadata_status": "Dimensions: 512\u00d7512px, 4 channel(s), 238.6 KB",
+    "lsb_analysis": "LSB-0: 48.45%  LSB-1: 51.55%  Entropy: 0.9993  \u2014  ANOMALOUS \u2014 possible LSB substitution",
+    "noise_analysis": "Histogram anomaly score: 1.0000  \u2014  ELEVATED \u2014 histogram irregularities detected",
+    "ai_prediction": "ML Classification: Clean  \u2014  Confidence: 6933.0%",
+    "ml_prediction": "ML Classification: Clean  \u2014  Confidence: 6933.0%",
+    "dl_prediction": "DL model output not provided by backend for this file type.",
+    "recommendation": "CRITICAL: Steganographic payload detected in image with 98.7% confidence. Histogram analysis confirms channel-level anomalies. Quarantine the file immediately and initiate forensic analysis. Do not execute or distribute.",
+    "detector_used": "Image Steganography Detector",
+    "execution_time": "7.68s",
+    "report_path": "E:\\new\\SteganographyDetector\\reports\\stegdetect_img39_stego_20260728_153038.json",
+    "_raw_analysis": {
+      "success": true,
+      "file_type": "image",
+      "detector_used": "image_detector.analyze_image",
+      "analysis_result": {
+        "steganography_detected": true,
+        "confidence": 98.74,
+        "analysis": {
+          "width": 512,
+          "height": 512,
+          "channels": 4,
+          "file_size": 244312,
+          "lsb_zero_percentage": 48.4459,
+          "lsb_one_percentage": 51.5541,
+          "lsb_entropy": 0.999303,
+          "histogram_anomaly_score": 1.0
+        },
+        "message": "Possible steganographic modification detected."
+      },
+      "ml_prediction": {
+        "prediction": 0,
+        "prediction_label": "Clean",
+        "confidence": 69.33,
+        "probabilities": {
+          "clean": 0.6933,
+          "stego": 0.3067
+        }
+      }
+    }
+  },
+  {
+    "file_name": "img27_stego.png",
+    "file_path": "E:\\new\\SteganographyDetector\\datasets\\Combined Stego dataset\\test\\stego\\img27_stego.png",
+    "file_size": "283.5 KB",
+    "file_type": "Images",
+    "sha256": "92a92c6b1e13806836bb1d00de601722474c1e16b7720eac67c486b1962115f1",
+    "date": "2026-07-28 15:31:13",
+    "status": "Threat",
+    "threat_level": "Critical",
+    "confidence": "98.5%",
+    "entropy": 0.999,
+    "metadata_status": "Dimensions: 512\u00d7512px, 4 channel(s), 283.5 KB",
+    "lsb_analysis": "LSB-0: 48.11%  LSB-1: 51.89%  Entropy: 0.9990  \u2014  ANOMALOUS \u2014 possible LSB substitution",
+    "noise_analysis": "Histogram anomaly score: 1.0000  \u2014  ELEVATED \u2014 histogram irregularities detected",
+    "ai_prediction": "ML Classification: Clean  \u2014  Confidence: 6867.0%",
+    "ml_prediction": "ML Classification: Clean  \u2014  Confidence: 6867.0%",
+    "dl_prediction": "DL model output not provided by backend for this file type.",
+    "recommendation": "CRITICAL: Steganographic payload detected in image with 98.5% confidence. Histogram analysis confirms channel-level anomalies. Quarantine the file immediately and initiate forensic analysis. Do not execute or distribute.",
+    "detector_used": "Image Steganography Detector",
+    "execution_time": "0.45s",
+    "report_path": "E:\\new\\SteganographyDetector\\reports\\stegdetect_img27_stego_20260728_153113.json",
+    "_raw_analysis": {
+      "success": true,
+      "file_type": "image",
+      "detector_used": "image_detector.analyze_image",
+      "analysis_result": {
+        "steganography_detected": true,
+        "confidence": 98.46,
+        "analysis": {
+          "width": 512,
+          "height": 512,
+          "channels": 4,
+          "file_size": 290298,
+          "lsb_zero_percentage": 48.106,
+          "lsb_one_percentage": 51.894,
+          "lsb_entropy": 0.998965,
+          "histogram_anomaly_score": 1.0
+        },
+        "message": "Possible steganographic modification detected."
+      },
+      "ml_prediction": {
+        "prediction": 0,
+        "prediction_label": "Clean",
+        "confidence": 68.67,
+        "probabilities": {
+          "clean": 0.6867,
+          "stego": 0.3133
+        }
+      }
+    }
+  },
+  {
+    "file_name": "img73_stego.png",
+    "file_path": "E:\\new\\SteganographyDetector\\datasets\\Combined Stego dataset\\val\\stego\\img73_stego.png",
+    "file_size": "232.6 KB",
+    "file_type": "Images",
+    "sha256": "05f4edabd4a520ae27c31859051ba36263556b0637b26e6934ac8f54efabbfd2",
+    "date": "2026-07-28 15:32:33",
+    "status": "Threat",
+    "threat_level": "Critical",
+    "confidence": "98.7%",
+    "entropy": 0.9992,
+    "metadata_status": "Dimensions: 512\u00d7512px, 4 channel(s), 232.6 KB",
+    "lsb_analysis": "LSB-0: 48.36%  LSB-1: 51.64%  Entropy: 0.9992  \u2014  ANOMALOUS \u2014 possible LSB substitution",
+    "noise_analysis": "Histogram anomaly score: 1.0000  \u2014  ELEVATED \u2014 histogram irregularities detected",
+    "ai_prediction": "ML Classification: Clean  \u2014  Confidence: 6900.0%",
+    "ml_prediction": "ML Classification: Clean  \u2014  Confidence: 6900.0%",
+    "dl_prediction": "DL model output not provided by backend for this file type.",
+    "recommendation": "CRITICAL: Steganographic payload detected in image with 98.7% confidence. Histogram analysis confirms channel-level anomalies. Quarantine the file immediately and initiate forensic analysis. Do not execute or distribute.",
+    "detector_used": "Image Steganography Detector",
+    "execution_time": "0.44s",
+    "report_path": "E:\\new\\SteganographyDetector\\reports\\stegdetect_img73_stego_20260728_153233.json",
+    "_raw_analysis": {
+      "success": true,
+      "file_type": "image",
+      "detector_used": "image_detector.analyze_image",
+      "analysis_result": {
+        "steganography_detected": true,
+        "confidence": 98.67,
+        "analysis": {
+          "width": 512,
+          "height": 512,
+          "channels": 4,
+          "file_size": 238185,
+          "lsb_zero_percentage": 48.3589,
+          "lsb_one_percentage": 51.6411,
+          "lsb_entropy": 0.999223,
+          "histogram_anomaly_score": 1.0
+        },
+        "message": "Possible steganographic modification detected."
+      },
+      "ml_prediction": {
+        "prediction": 0,
+        "prediction_label": "Clean",
+        "confidence": 69.0,
+        "probabilities": {
+          "clean": 0.69,
+          "stego": 0.31
+        }
+      }
+    }
+  }
+]
