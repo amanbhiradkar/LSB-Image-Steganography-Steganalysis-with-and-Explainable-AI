@@ -124,8 +124,10 @@ def _to_numeric(value: Any) -> Optional[Any]:
 def extract_features(detector_result: Optional[Dict[str, Any]]) -> Dict[str, List[Any]]:
     """Extract a fixed-length numeric feature vector from detector analysis output.
 
-    The function reads detector_result["analysis"] when available and builds a
-    feature vector aligned to the global, fixed-order FEATURE_SCHEMA. For every
+    The function reads numeric values from detector_result["analysis"] and
+    merges a top-level numeric "confidence" value when the nested analysis
+    does not already provide one. It then builds a feature vector aligned to
+    the global, fixed-order FEATURE_SCHEMA. For every
     feature name in the schema:
         - if the analysis dictionary contains that key with a numeric (or
           boolean) value, that value is used (booleans become 1/0);
@@ -169,7 +171,11 @@ def extract_features(detector_result: Optional[Dict[str, Any]]) -> Dict[str, Lis
 
     analysis = detector_result.get("analysis")
     if not isinstance(analysis, dict):
-        return {"features": features, "feature_names": feature_names}
+        analysis = {}
+    else:
+        analysis = dict(analysis)
+    if "confidence" not in analysis and "confidence" in detector_result:
+        analysis["confidence"] = detector_result["confidence"]
 
     # Fill in real values where the detector's analysis provides them.
     for index, name in enumerate(FEATURE_SCHEMA):

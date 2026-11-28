@@ -98,7 +98,13 @@ def analyze_file(file_path):
     detector_name, detector_function = detector_map[file_type]
     try:
         analysis_result = detector_function(file_path)
-        ml_prediction = _build_ml_prediction({"analysis": analysis_result.get("analysis") if isinstance(analysis_result, dict) else None})
+        if not isinstance(analysis_result, dict):
+            raise ValueError("Detector returned an invalid result")
+        detector_message = analysis_result.get("message")
+        if isinstance(detector_message, str) and " analysis failed:" in detector_message.lower():
+            raise ValueError(detector_message)
+
+        ml_prediction = _build_ml_prediction(analysis_result)
         return {
             "success": True,
             "file_type": file_type,

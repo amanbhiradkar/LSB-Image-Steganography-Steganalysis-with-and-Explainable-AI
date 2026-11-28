@@ -36,6 +36,7 @@ feature set across all supported Office formats.
 from __future__ import annotations
  
 import base64
+import logging
 import math
 import re
 import zipfile
@@ -50,6 +51,7 @@ from pptx import Presentation as PptxPresentation
  
  
 SUPPORTED_OFFICE_EXTENSIONS = {".docx", ".xlsx", ".pptx"}
+logger = logging.getLogger(__name__)
  
  
 # ---------------------------------------------------------------------------
@@ -752,11 +754,7 @@ def analyze_office_file(file_path):
             pptx_extras = _analyze_pptx_extras(office_document["presentation"])
             analysis.update(pptx_extras)
 
-        from pprint import pprint
-
-        print("\n========== OFFICE FEATURES ==========")
-        pprint(analysis)
-        print("=====================================\n")    
+        logger.debug("Office feature extraction completed for %s", path)
  
         confidence = _compute_confidence(analysis)
         steganography_detected = confidence >= 50.0

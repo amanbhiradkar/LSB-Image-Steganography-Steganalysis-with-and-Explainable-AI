@@ -44,8 +44,8 @@ class DashboardPage(ctk.CTkFrame):
             self.stats_grid, 
             title="Total Scans", 
             value=stats["total_scanned"], 
-            trend="+12%", 
-            trend_direction="up", 
+            trend="From history",
+            trend_direction="none",
             icon="🔎"
         )
         self.card_total.grid(row=0, column=0, padx=5, sticky="ew")
@@ -54,8 +54,8 @@ class DashboardPage(ctk.CTkFrame):
             self.stats_grid, 
             title="Threats Found", 
             value=stats["threats_detected"], 
-            trend="High Risk", 
-            trend_direction="down", 
+            trend="Recorded",
+            trend_direction="none",
             icon="🚨"
         )
         self.card_threats.grid(row=0, column=1, padx=5, sticky="ew")
@@ -64,8 +64,8 @@ class DashboardPage(ctk.CTkFrame):
             self.stats_grid, 
             title="Reports Generated", 
             value=stats["reports_generated"], 
-            trend="PDF/JSON Ready", 
-            trend_direction="none", 
+            trend="Recorded",
+            trend_direction="none",
             icon="📋"
         )
         self.card_reports.grid(row=0, column=2, padx=5, sticky="ew")
@@ -74,8 +74,8 @@ class DashboardPage(ctk.CTkFrame):
             self.stats_grid, 
             title="Safe Files", 
             value=stats["safe_detected"], 
-            trend="Clean", 
-            trend_direction="up", 
+            trend="Recorded",
+            trend_direction="none",
             icon="✅"
         )
         self.card_safe.grid(row=0, column=3, padx=5, sticky="ew")
@@ -114,12 +114,32 @@ class DashboardPage(ctk.CTkFrame):
         self.populate_recent_table()
 
         # Right Side: Matplotlib charts
-        # Chart 1: Threat distribution
-        self.donut_chart = ChartPlaceholder(self.right_column, chart_type="donut")
+        # Chart 1: Threat distribution - pass real stats from scan_store
+        self.donut_chart = ChartPlaceholder(
+            self.right_column,
+            chart_type="donut",
+            data={
+                "safe": stats["safe_detected"],
+                "suspicious": stats["suspicious_detected"],
+                "threat": stats["threats_detected"]
+            }
+        )
         self.donut_chart.grid(row=0, column=0, sticky="nsew", pady=(0, 8))
-        
-        # Chart 2: Daily scan history
-        self.bar_chart = ChartPlaceholder(self.right_column, chart_type="bar")
+
+        # Chart 2: Daily scan history - use real data from scan_store
+        daily_counts = scan_store.get_daily_scan_counts(days=7)
+        if daily_counts:
+            # Convert to lists for chart
+            days = list(daily_counts.keys())
+            scans = list(daily_counts.values())
+            self.bar_chart = ChartPlaceholder(
+                self.right_column,
+                chart_type="bar",
+                data={"days": days, "scans": scans}
+            )
+        else:
+            # No scan history available - show empty state
+            self.bar_chart = ChartPlaceholder(self.right_column, chart_type="bar")
         self.bar_chart.grid(row=1, column=0, sticky="nsew", pady=(8, 10))
 
     def populate_recent_table(self):
@@ -257,12 +277,36 @@ class DashboardPage(ctk.CTkFrame):
         self.card_threats.set_value(stats["threats_detected"])
         self.card_reports.set_value(stats["reports_generated"])
         self.card_safe.set_value(stats["safe_detected"])
-        
+
         # Clear table scroll children
         for child in self.table_scroll.winfo_children():
             child.destroy()
         self.populate_recent_table()
-        
-        # Redraw charts
-        self.donut_chart.refresh()
-        self.bar_chart.refresh()
+
+        # Redraw charts with updated data
+        # Destroy old charts and recreate with new data
+        self.donut_chart.destroy()
+        self.donut_chart = ChartPlaceholder(
+            self.right_column,
+            chart_type="donut",
+            data={
+                "safe": stats["safe_detected"],
+                "suspicious": stats["suspicious_detected"],
+                "threat": stats["threats_detected"]
+            }
+        )
+        self.donut_chart.grid(row=0, column=0, sticky="nsew", pady=(0, 8))
+
+        self.bar_chart.destroy()
+        daily_counts = scan_store.get_daily_scan_counts(days=7)
+        if daily_counts:
+            days = list(daily_counts.keys())
+            scans = list(daily_counts.values())
+            self.bar_chart = ChartPlaceholder(
+                self.right_column,
+                chart_type="bar",
+                data={"days": days, "scans": scans}
+            )
+        else:
+            self.bar_chart = ChartPlaceholder(self.right_column, chart_type="bar")
+        self.bar_chart.grid(row=1, column=0, sticky="nsew", pady=(8, 10))

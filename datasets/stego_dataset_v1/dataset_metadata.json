@@ -1,0 +1,35 @@
+{
+  "dataset_name": "stego_dataset_v1",
+  "dataset_version": "1.0.0",
+  "creation_timestamp": "2026-10-04T13:37:39.749995",
+  "source": "placeholder",
+  "total_samples": 0,
+  "clean_samples": 0,
+  "stego_samples": 0,
+  "class_ratio": null,
+  "file_types": [],
+  "steganography_technique": "unknown",
+  "embedding_capacity": null,
+  "payload_information": "unknown",
+  "random_seed": 42,
+  "preprocessing": {
+    "feature_schema_version": "1.0.0",
+    "feature_schema_hash": null,
+    "preprocessing_steps": []
+  },
+  "splits": {
+    "train": {
+      "clean": 0,
+      "stego": 0
+    },
+    "val": {
+      "clean": 0,
+      "stego": 0
+    },
+    "test": {
+      "clean": 0,
+      "stego": 0
+    }
+  },
+  "dataset_hash": null
+}

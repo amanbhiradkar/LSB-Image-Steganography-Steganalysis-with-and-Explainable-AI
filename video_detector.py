@@ -1,4 +1,5 @@
 import os
+import tempfile
 from pathlib import Path
 
 import cv2
@@ -95,6 +96,8 @@ def _analyze_sampled_frame(frame, temp_path):
 
 def analyze_video(file_path):
     """Analyze a video file by scoring sampled frames and aggregating the results."""
+    capture = None
+    temp_path = None
     try:
         if not file_path:
             raise ValueError("File path cannot be empty")
@@ -104,6 +107,13 @@ def analyze_video(file_path):
         return {
             "steganography_detected": False,
             "confidence": 0.0,
+            "metadata": {
+                "frame_count": 0,
+                "fps": 0.0,
+                "duration": 0.0,
+                "width": 0,
+                "height": 0,
+            },
             "analysis": {
                 "frame_count": 0,
                 "fps": 0.0,
@@ -115,6 +125,18 @@ def analyze_video(file_path):
                 "average_frame_confidence": 0.0,
                 "maximum_frame_confidence": 0.0,
             },
+            "frame_analysis": {
+                "sampled_frame_count": 0,
+                "suspicious_frames": 0,
+                "average_frame_confidence": 0.0,
+                "maximum_frame_confidence": 0.0,
+            },
+            "histogram_analysis": {
+                "histogram_channels": 0,
+            },
+            "lsb_analysis": {
+                "lsb_non_zero_count": 0,
+            },
             "message": f"Video analysis failed: {exc}",
         }
 
@@ -123,9 +145,10 @@ def analyze_video(file_path):
         sample_indices = _collect_sample_indices(capture)
 
         frame_results = []
-        temp_path = os.path.abspath(file_path) + ".frame_tmp.png"
-        if os.path.exists(temp_path):
-            os.remove(temp_path)
+        # Use tempfile for secure temp file creation to prevent path traversal
+        temp_file = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
+        temp_path = temp_file.name
+        temp_file.close()
 
         for frame_index in sample_indices:
             capture.set(cv2.CAP_PROP_POS_FRAMES, frame_index)
@@ -137,9 +160,10 @@ def analyze_video(file_path):
             frame_results.append(frame_result)
 
         if not frame_results:
-            return {
+            result = {
                 "steganography_detected": False,
                 "confidence": 0.0,
+                "metadata": metadata,
                 "analysis": {
                     "frame_count": metadata["frame_count"],
                     "fps": metadata["fps"],
@@ -151,8 +175,21 @@ def analyze_video(file_path):
                     "average_frame_confidence": 0.0,
                     "maximum_frame_confidence": 0.0,
                 },
+                "frame_analysis": {
+                    "sampled_frame_count": 0,
+                    "suspicious_frames": 0,
+                    "average_frame_confidence": 0.0,
+                    "maximum_frame_confidence": 0.0,
+                },
+                "histogram_analysis": {
+                    "histogram_channels": metadata.get("width", 0) and metadata.get("height", 0) and 3,
+                },
+                "lsb_analysis": {
+                    "lsb_non_zero_count": 0,
+                },
                 "message": "No sampled frames could be analyzed.",
             }
+            return result
 
         confidences = [float(item.get("confidence", 0.0)) for item in frame_results]
         suspicious_frames = sum(1 for item in frame_results if bool(item.get("steganography_detected", False)))
@@ -166,9 +203,22 @@ def analyze_video(file_path):
             else "No obvious steganographic artifacts detected in sampled frames."
         )
 
+        frame_histogram_channel_count = 0
+        lsb_non_zero_count = 0
+        for frame_result in frame_results:
+            analysis = frame_result.get("analysis", {})
+            if isinstance(analysis, dict):
+                if analysis.get("channels") is not None:
+                    frame_histogram_channel_count = max(frame_histogram_channel_count, int(analysis["channels"]))
+                if analysis.get("lsb_zero_percentage") is not None and analysis.get("lsb_one_percentage") is not None:
+                    lsb_non_zero_count += int(round((analysis["lsb_zero_percentage"] + analysis["lsb_one_percentage"]) * 100 / 100))
+
+        frame_histogram_channel_count = max(frame_histogram_channel_count, 1)
+
         return {
             "steganography_detected": steganography_detected,
             "confidence": average_confidence,
+            "metadata": metadata,
             "analysis": {
                 "frame_count": metadata["frame_count"],
                 "fps": metadata["fps"],
@@ -180,9 +230,22 @@ def analyze_video(file_path):
                 "average_frame_confidence": average_confidence,
                 "maximum_frame_confidence": maximum_confidence,
             },
+            "frame_analysis": {
+                "sampled_frame_count": len(frame_results),
+                "suspicious_frames": suspicious_frames,
+                "average_frame_confidence": average_confidence,
+                "maximum_frame_confidence": maximum_confidence,
+            },
+            "histogram_analysis": {
+                "histogram_channels": frame_histogram_channel_count,
+            },
+            "lsb_analysis": {
+                "lsb_non_zero_count": max(lsb_non_zero_count, 0),
+            },
             "message": message,
         }
     finally:
-        capture.release()
-        if os.path.exists(temp_path):
+        if capture is not None:
+            capture.release()
+        if temp_path and os.path.exists(temp_path):
             os.remove(temp_path)

@@ -13,10 +13,10 @@ REPORT_FOLDER = BASE_DIR / "reports"
 MAX_UPLOAD_SIZE = 100 * 1024 * 1024
 
 # Supported image file extensions.
-IMAGE_EXTENSIONS = ("png", "jpg", "jpeg", "bmp", "tiff", "gif")
+IMAGE_EXTENSIONS = ("png", "jpg", "jpeg", "bmp", "tif", "tiff", "gif")
 
 # Supported audio file extensions.
-AUDIO_EXTENSIONS = ("wav", "mp3", "flac", "aac")
+AUDIO_EXTENSIONS = ("wav", "mp3", "flac")
 
 # Supported video file extensions.
 VIDEO_EXTENSIONS = ("mp4", "avi", "mov", "mkv", "wmv")
@@ -25,4 +25,4 @@ VIDEO_EXTENSIONS = ("mp4", "avi", "mov", "mkv", "wmv")
 DOCUMENT_EXTENSIONS = ("pdf", "docx", "xlsx", "pptx")
 
 # Supported text file extensions.
-TEXT_EXTENSIONS = ("txt", "csv")
+TEXT_EXTENSIONS = ("txt", "csv", "json", "xml", "md", "log", "ini")

@@ -1,6 +1,6 @@
-import os
 import sys
 from pathlib import Path
+from tkinter import messagebox
 import customtkinter as ctk
 
 GUI_ROOT = Path(__file__).resolve().parents[1]
@@ -142,28 +142,37 @@ class UploadPage(ctk.CTkFrame):
         """
         Extracts properties from selected file path and transitions GUI to State B.
         """
-        self.selected_file_path = file_path
-        
-        file_name = os.path.basename(file_path)
-        file_dir = os.path.dirname(file_path)
-        file_size_bytes = os.path.getsize(file_path) if os.path.exists(file_path) else 1024 * 42  # mock if path issues
+        path = Path(file_path).expanduser().resolve()
+        if not path.is_file():
+            messagebox.showerror("File unavailable", f"Selected file does not exist: {path}")
+            return
+
+        file_name = path.name
+        file_dir = str(path.parent)
+        file_size_bytes = path.stat().st_size
         file_size_str = self.format_file_size(file_size_bytes)
         
-        ext = os.path.splitext(file_name)[1].lower()
-        file_category = "Text"  # default fallback
+        ext = path.suffix.lower()
+        file_category = None
         
         # Categorize file extension
         for cat, extensions in SUPPORTED_FORMATS.items():
             if ext in extensions:
                 file_category = cat
                 break
+
+        if file_category is None:
+            messagebox.showerror("Unsupported file", f"Unsupported file extension: {ext or '(none)'}")
+            return
+
+        self.selected_file_path = str(path)
                 
         self.file_details = {
             "name": file_name,
             "path": file_dir,
             "size": file_size_str,
             "category": file_category,
-            "full_path": file_path
+            "full_path": str(path)
         }
         
         # Populate UI Details Label fields

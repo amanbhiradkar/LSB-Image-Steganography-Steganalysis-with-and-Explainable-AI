@@ -2,6 +2,7 @@
 
 import csv
 import logging
+import math
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 
@@ -139,16 +140,6 @@ def _extract_analysis_payload(result: Any) -> Dict[str, Any]:
     return {}
 
 
-# =============================================================================
-# MODIFICATION 1: extracted the per-file body of _prepare_rows's loop into
-# this new helper, _build_feature_row. Its behavior is byte-for-byte
-# identical to what used to run inline inside _prepare_rows -- same
-# analyze_file() call, same _extract_analysis_payload() call, same
-# extract_features() call, same row dict shape, same exceptions handled.
-# This is the "helper function that processes a single file" the new
-# labels.csv path needs to reuse, so that path runs through the exact same
-# detector + feature-extraction pipeline instead of a second implementation.
-# =============================================================================
 def _build_feature_row(file_path: Path, label: int) -> Optional[Dict[str, Any]]:
     """Run the existing detection + feature extraction pipeline for one file.
 
@@ -158,7 +149,20 @@ def _build_feature_row(file_path: Path, label: int) -> Optional[Dict[str, Any]]:
     """
     try:
         result = analyze_file(str(file_path))
-        analysis = _extract_analysis_payload(result)
+        if not isinstance(result, dict) or not result.get("success"):
+            message = result.get("message", "detector returned an unsuccessful result") if isinstance(result, dict) else "detector returned an invalid result"
+            raise ValueError(message)
+
+        detector_result = result.get("analysis_result")
+        if not isinstance(detector_result, dict):
+            raise ValueError("Detector result did not contain an analysis dictionary")
+        detector_message = detector_result.get("message")
+        if isinstance(detector_message, str) and "analysis failed:" in detector_message.lower():
+            raise ValueError(detector_message)
+
+        analysis = _extract_analysis_payload(detector_result)
+        if not analysis:
+            raise ValueError("Detector result did not contain feature data")
 
         feature_data = extract_features({"analysis": analysis})
         features = feature_data.get("features", [])
@@ -181,18 +185,8 @@ def _build_feature_row(file_path: Path, label: int) -> Optional[Dict[str, Any]]:
 def _prepare_rows(files: List[Path], label: int) -> Tuple[List[Dict[str, Any]], int, int]:
     """Analyze files, extract features, and prepare dataset rows.
 
-    Different file types may be handled by different detectors, and different
-    detectors are not guaranteed to return the same set of features. Each row
-    therefore only contains the features its own detector produced, plus a
-    `file_type` and `label` column. Feature alignment (union of all feature
-    names, missing values filled with 0) happens later when the final
-    dataframe is assembled, so no assumption is made here about a shared
-    feature schema across file types.
-
-    MODIFICATION: the body of this loop is unchanged in behavior; it now
-    simply calls the extracted _build_feature_row helper instead of
-    inlining the same logic, so build_dataset()'s existing image/cover-stego
-    path keeps working exactly as before.
+    Every detector result is converted to the shared fixed feature schema;
+    unavailable detector-specific values are represented by zero.
     """
     rows: List[Dict[str, Any]] = []
     successful = 0
@@ -213,13 +207,9 @@ def build_dataset(clean_folder: Union[str, Path], stego_folder: Union[str, Path]
     """Build an ML dataset from clean and stego sample folders.
 
     Clean files are assigned label 0 and stego files are assigned label 1.
-    Supports mixed file types (image, pdf, docx, xlsx, pptx, audio, video,
-    text) whose detectors may each return a different set of features.
-    Extracted numeric features are aligned over the union of all feature
-    names encountered (missing values filled with 0) and written to a CSV
-    file alongside a `file_type` column and the `label` column.
+    Supports mixed file types using the shared fixed feature schema, followed
+    by `file_type` and `label` columns.
 
-    UNCHANGED: signature, arguments, and all logic are exactly as before.
     """
     output_path = Path(output_csv)
 
@@ -251,7 +241,8 @@ def build_dataset(clean_folder: Union[str, Path], stego_folder: Union[str, Path]
         frame.to_csv(output_path, index=False)
         dataset_size = len(frame)
     else:
-        pd.DataFrame(columns=["file_type", "label"]).to_csv(output_path, index=False)
+        if not output_path.exists():
+            pd.DataFrame(columns=["file_type", "label"]).to_csv(output_path, index=False)
         dataset_size = 0
 
     successful = clean_successful + stego_successful
@@ -269,27 +260,18 @@ def build_dataset(clean_folder: Union[str, Path], stego_folder: Union[str, Path]
     }
 
 
-# =============================================================================
-# MODIFICATION 2: new functions supporting the labels.csv dataset layout
-# (e.g. datasets/Docx/docx_stego_dataset/labels.csv + docx/*.docx).
-# None of the functions above were changed to add this; everything below is
-# additive. These reuse _build_feature_row (the same detector +
-# feature-extraction pipeline used by the image cover/stego path) for every
-# file, so there is exactly one code path that talks to analyze_file() and
-# extract_features().
-# =============================================================================
+# Labels-based data input reuses the same detector and feature-extraction path.
 
 LABELS_FILENAME = "labels.csv"
 
-# Column-name aliases accepted in labels.csv, so label files produced by
-# different tools (filename vs file_name, label vs class) don't need to be
-# renamed to be recognized.
+# Column-name aliases accepted in labels.csv.
 _FILENAME_COLUMN_ALIASES = ("filename", "file_name", "file", "path")
 _LABEL_COLUMN_ALIASES = ("label", "class", "target")
+_SPLIT_COLUMN_ALIASES = ("split",)
 
 
 def has_labels_dataset(dataset_folder: Union[str, Path]) -> bool:
-    """Return True if dataset_folder directly contains a labels.csv file.
+    """Return True if dataset_folder contains a labels.csv with at least one row.
 
     This is the detection check used to recognize the new layout
     (datasets/<Name>/labels.csv + a subfolder of raw files), for any file
@@ -298,7 +280,12 @@ def has_labels_dataset(dataset_folder: Union[str, Path]) -> bool:
     """
     folder = Path(dataset_folder)
     labels_path = folder / LABELS_FILENAME
-    return labels_path.exists() and labels_path.is_file()
+    if not labels_path.is_file():
+        return False
+
+    with labels_path.open("r", newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        return reader.fieldnames is not None and next(reader, None) is not None
 
 
 def _resolve_column(fieldnames: List[str], aliases: Tuple[str, ...]) -> Optional[str]:
@@ -314,9 +301,8 @@ def _read_labels_csv(labels_path: Path) -> List[Tuple[str, int]]:
     """Read a labels.csv file and return a list of (filename, label) pairs.
 
     Accepts common column-name variants (filename/file_name/file/path and
-    label/class/target). Rows with a missing filename or a non-binary label
-    are skipped with a warning instead of aborting the whole build, matching
-    the existing "skip and log" style used elsewhere in this module.
+    label/class/target). When a split column is present, only training rows
+    are returned; invalid filenames, labels, or split values fail the build.
     """
     pairs: List[Tuple[str, int]] = []
 
@@ -326,6 +312,7 @@ def _read_labels_csv(labels_path: Path) -> List[Tuple[str, int]]:
 
         filename_column = _resolve_column(fieldnames, _FILENAME_COLUMN_ALIASES)
         label_column = _resolve_column(fieldnames, _LABEL_COLUMN_ALIASES)
+        split_column = _resolve_column(fieldnames, _SPLIT_COLUMN_ALIASES)
 
         if filename_column is None or label_column is None:
             raise ValueError(
@@ -339,18 +326,27 @@ def _read_labels_csv(labels_path: Path) -> List[Tuple[str, int]]:
             raw_label = (row.get(label_column) or "").strip()
 
             if not filename:
-                logger.warning("Skipping labels.csv row with empty filename: %s", row)
-                continue
+                raise ValueError(f"Labels file {labels_path} contains a row with an empty filename")
 
             try:
-                label = int(float(raw_label))
-            except (TypeError, ValueError):
-                logger.warning("Skipping labels.csv row with non-numeric label: %s", row)
-                continue
+                numeric_label = float(raw_label)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"Invalid label in {labels_path}: {raw_label!r}; labels must be 0 or 1") from exc
 
-            if label not in (0, 1):
-                logger.warning("Skipping labels.csv row with out-of-range label %s: %s", label, row)
-                continue
+            if not math.isfinite(numeric_label) or not numeric_label.is_integer() or int(numeric_label) not in (0, 1):
+                raise ValueError(f"Invalid label in {labels_path}: {raw_label!r}; labels must be 0 or 1")
+
+            if split_column is not None:
+                split = (row.get(split_column) or "").strip().lower()
+                if split not in {"train", "val", "test"}:
+                    raise ValueError(
+                        f"Invalid or missing split in {labels_path}: {split!r}; "
+                        "expected train, val, or test"
+                    )
+                if split != "train":
+                    continue
+
+            label = int(numeric_label)
 
             pairs.append((filename, label))
 
@@ -368,12 +364,31 @@ def _resolve_labeled_file_path(dataset_folder: Path, filename: str) -> Optional[
     subfolder name is what lets this same code handle every future file
     type without changes.
     """
-    direct_candidate = dataset_folder / filename
+    root = dataset_folder.resolve()
+    relative_path = Path(filename)
+    if relative_path.is_absolute() or ".." in relative_path.parts:
+        raise ValueError(f"Dataset filename must be a relative path inside {root}: {filename!r}")
+
+    direct_candidate = (root / relative_path).resolve()
+    try:
+        direct_candidate.relative_to(root)
+    except ValueError as exc:
+        raise ValueError(f"Dataset filename resolves outside {root}: {filename!r}") from exc
+
     if direct_candidate.exists() and direct_candidate.is_file():
         return direct_candidate
 
-    basename = Path(filename).name
-    matches = [path for path in dataset_folder.rglob(basename) if path.is_file()]
+    basename = relative_path.name
+    matches = []
+    for path in root.rglob(basename):
+        if not path.is_file():
+            continue
+        resolved = path.resolve()
+        try:
+            resolved.relative_to(root)
+        except ValueError:
+            continue
+        matches.append(resolved)
 
     if not matches:
         return None
@@ -401,9 +416,7 @@ def _prepare_rows_from_labels(
     for filename, label in label_pairs:
         file_path = _resolve_labeled_file_path(dataset_folder, filename)
         if file_path is None:
-            logger.warning("Skipping labels.csv row: file not found for %s under %s", filename, dataset_folder)
-            failed += 1
-            continue
+            raise FileNotFoundError(f"File not found for labels.csv entry {filename!r} under {dataset_folder}")
 
         row = _build_feature_row(file_path, label)
         if row is None:
@@ -469,7 +482,8 @@ def build_dataset_from_labels(dataset_folder: Union[str, Path], output_csv: Unio
         frame.to_csv(output_path, index=False)
         dataset_size = len(frame)
     else:
-        pd.DataFrame(columns=["file_type", "label"]).to_csv(output_path, index=False)
+        if not output_path.exists():
+            pd.DataFrame(columns=["file_type", "label"]).to_csv(output_path, index=False)
         dataset_size = 0
 
     clean_samples = sum(1 for row in rows if row.get("label") == 0)

@@ -53,6 +53,10 @@ class Sidebar(ctk.CTkFrame):
         self.nav_items = [
             ("Dashboard", "📊"),
             ("Upload File", "📤"),
+            ("LSB Steganography", "🧩"),
+            ("Experimental Evaluation", "🔬"),
+            ("Comparative Analysis", "📊"),
+            ("Security Evaluation", "🔒"),
             ("Results", "🔍"),
             ("Report History", "📜"),
             ("Settings", "⚙️"),

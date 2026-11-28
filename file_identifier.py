@@ -19,31 +19,12 @@ def identify_file_type(file_path):
     # -----------------------------
     text_extensions = {
         ".txt",
-        ".md",
         ".csv",
         ".json",
         ".xml",
-        ".yaml",
-        ".yml",
-        ".toml",
-        ".ini",
-        ".cfg",
+        ".md",
         ".log",
-        ".rst",
-        ".py",
-        ".js",
-        ".ts",
-        ".java",
-        ".c",
-        ".cpp",
-        ".h",
-        ".hpp",
-        ".php",
-        ".rb",
-        ".go",
-        ".rs",
-        ".swift",
-        ".sql",
+        ".ini",
     }
 
     if path.suffix.lower() in text_extensions:
@@ -73,14 +54,23 @@ def identify_file_type(file_path):
     if header.startswith(b"BM"):
         return "image"
 
+    if header.startswith((b"II*\x00", b"MM\x00*", b"II+\x00", b"MM\x00+")):
+        return "image"
+
     # -----------------------------
     # Audio formats
     # -----------------------------
     if header.startswith(b"RIFF"):
+        if path.suffix.lower() == ".avi":
+            return "video"
         return "audio"
 
     if header.startswith(b"ID3"):
         return "audio"
+
+    if len(header) >= 2 and header[0] == 0xFF and header[1] & 0xE0 == 0xE0:
+        if path.suffix.lower() == ".mp3":
+            return "audio"
 
     if header.startswith(b"fLaC"):
         return "audio"
@@ -93,6 +83,9 @@ def identify_file_type(file_path):
     # -----------------------------
     if header.startswith(b"\x1A\x45\xDF\xA3"):
         return "video"  # MKV/WebM
+
+    if header.startswith(b"\x30\x26\xB2\x75\x8E\x66\xCF\x11"):
+        return "video"  # WMV/ASF
 
     if len(header) >= 8 and header[4:8] == b"ftyp":
         return "video"  # MP4/MOV

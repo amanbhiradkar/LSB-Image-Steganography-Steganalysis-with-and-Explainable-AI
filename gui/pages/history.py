@@ -25,7 +25,7 @@ class HistoryPage(ctk.CTkFrame):
         self.grid_rowconfigure(1, weight=1)
         
         # 1. Top Control Bar: Search and Sort
-        self.control_bar = ctk.CTkFrame(self, fg_color=colors.CARD, border_color=colors.CARD_BORDER, border_width=1, corner_radius=8, height=60)
+        self.control_bar = ctk.CTkFrame(self, fg_color=colors.CARD, border_width=0, corner_radius=8, height=60)
         self.control_bar.grid(row=0, column=0, sticky="ew", pady=(10, 15))
         self.control_bar.pack_propagate(False)
         
@@ -66,8 +66,7 @@ class HistoryPage(ctk.CTkFrame):
         self.table_card = ctk.CTkFrame(
             self,
             fg_color=colors.CARD,
-            border_color=colors.CARD_BORDER,
-            border_width=1,
+            border_width=0,
             corner_radius=8
         )
         self.table_card.grid(row=1, column=0, sticky="nsew", pady=(0, 10))
@@ -75,7 +74,7 @@ class HistoryPage(ctk.CTkFrame):
         self.table_card.grid_rowconfigure(1, weight=1)
         
         # Table Header
-        self.header_frame = ctk.CTkFrame(self.table_card, fg_color=colors.SIDEBAR, height=40, corner_radius=0)
+        self.header_frame = ctk.CTkFrame(self.table_card, fg_color=colors.CARD, height=40, corner_radius=0, border_width=0)
         self.header_frame.grid(row=0, column=0, sticky="ew")
         self.header_frame.grid_columnconfigure((0, 1, 2, 3, 4), weight=2)
         self.header_frame.grid_columnconfigure(5, weight=1)  # Actions column smaller
@@ -94,7 +93,7 @@ class HistoryPage(ctk.CTkFrame):
             
         # Scrollable Rows
         self.rows_container = ctk.CTkScrollableFrame(self.table_card, fg_color="transparent")
-        self.rows_container.grid(row=1, column=0, sticky="nsew", padx=2, pady=2)
+        self.rows_container.grid(row=1, column=0, sticky="nsew", padx=0, pady=0)
         self.rows_container.grid_columnconfigure((0, 1, 2, 3, 4), weight=2)
         self.rows_container.grid_columnconfigure(5, weight=1)
         
@@ -126,9 +125,10 @@ class HistoryPage(ctk.CTkFrame):
                 font=fonts.SMALL_BOLD_FONT,
                 text_color=colors.TEXT_PRIMARY,
                 anchor="w",
-                padx=15
+                padx=15,
+                justify="left"
             )
-            name_lbl.grid(row=row_idx, column=0, sticky="ew", pady=8)
+            name_lbl.grid(row=row_idx, column=0, sticky="ew", pady=10, padx=(10, 0))
             
             # Column 1: Date
             date_lbl = ctk.CTkLabel(
@@ -137,9 +137,10 @@ class HistoryPage(ctk.CTkFrame):
                 font=fonts.MONO_SMALL_FONT,
                 text_color=colors.TEXT_SECONDARY,
                 anchor="w",
-                padx=15
+                padx=15,
+                justify="left"
             )
-            date_lbl.grid(row=row_idx, column=1, sticky="ew", pady=8)
+            date_lbl.grid(row=row_idx, column=1, sticky="ew", pady=10)
             
             # Column 2: Format
             cat_lbl = ctk.CTkLabel(
@@ -148,9 +149,10 @@ class HistoryPage(ctk.CTkFrame):
                 font=fonts.SMALL_FONT,
                 text_color=colors.TEXT_SECONDARY,
                 anchor="w",
-                padx=15
+                padx=15,
+                justify="left"
             )
-            cat_lbl.grid(row=row_idx, column=2, sticky="ew", pady=8)
+            cat_lbl.grid(row=row_idx, column=2, sticky="ew", pady=10)
             
             # Column 3: Status Badge
             status_text = scan["status"].upper()
@@ -172,22 +174,25 @@ class HistoryPage(ctk.CTkFrame):
                 fg_color=badge_bg,
                 corner_radius=4,
                 width=90,
-                height=24
+                height=24,
+                justify="center"
             )
-            status_lbl.grid(row=row_idx, column=3, pady=8)
+            status_lbl.grid(row=row_idx, column=3, pady=10, sticky="w")
             
             # Column 4: Confidence
             conf_lbl = ctk.CTkLabel(
                 self.rows_container,
                 text=scan["confidence"],
                 font=fonts.MONO_SMALL_FONT,
-                text_color=colors.TEXT_PRIMARY
+                text_color=colors.TEXT_PRIMARY,
+                justify="center",
+                anchor="center"
             )
-            conf_lbl.grid(row=row_idx, column=4, pady=8)
+            conf_lbl.grid(row=row_idx, column=4, pady=10, sticky="w", padx=(8, 0))
             
             # Column 5: Action Buttons (📂 view, 🗑️ delete)
             actions_frame = ctk.CTkFrame(self.rows_container, fg_color="transparent")
-            actions_frame.grid(row=row_idx, column=5, pady=8)
+            actions_frame.grid(row=row_idx, column=5, pady=10, sticky="e", padx=(0, 12))
             
             btn_view = ctk.CTkButton(
                 actions_frame,
@@ -216,14 +221,10 @@ class HistoryPage(ctk.CTkFrame):
                 command=lambda s=scan: self.confirm_deletion(s)
             )
             btn_del.pack(side="left", padx=2)
-            
-            # Draw micro row divider lines
-            sep = ctk.CTkFrame(self.rows_container, height=1, fg_color=colors.CARD_BORDER)
-            sep.grid(row=row_idx, column=0, columnspan=6, sticky="ew", pady=(6, 0))
 
     def filter_data(self):
         """
-        Filters the dummy database using search query input and active sort dropdown options.
+        Filters the scan history database using search query input and active sort dropdown options.
         """
         query = self.search_val.get().lower().strip()
         data = list(scan_store.get_all_scans())

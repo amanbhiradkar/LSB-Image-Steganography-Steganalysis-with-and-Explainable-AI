@@ -4,7 +4,7 @@ from processing.detection_controller import analyze_uploaded_file
 
 
 def main():
-    """Scan the test_files directory and run analysis against each file."""
+    """Scan the local test_files directory and print detector results."""
     base_dir = Path(__file__).resolve().parent
     test_files_dir = base_dir / "test_files"
 
@@ -52,7 +52,7 @@ def main():
 
         except Exception as exc:
             failed_analyses += 1
-            print(f"Detected file type: unknown")
+            print("Detected file type: unknown")
             print("Detector used: None")
             print("Analysis succeeded: False")
             print(f"Controller message: Unexpected exception: {exc}")
@@ -63,16 +63,6 @@ def main():
     print(f"Total files tested: {total_files}")
     print(f"Successful analyses: {successful_analyses}")
     print(f"Failed analyses: {failed_analyses}")
-
-from dataset.dataset_builder_backup import build_dataset
-
-result = build_dataset(
-    clean_folder="datasets/train/cover",
-    stego_folder="datasets/train/stego",
-    output_csv="datasets/train_dataset.csv",
-)
-
-print(result)
 
 
 if __name__ == "__main__":

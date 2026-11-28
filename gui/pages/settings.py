@@ -1,5 +1,6 @@
 import customtkinter as ctk
 from tkinter import filedialog, messagebox
+from config import REPORT_FOLDER
 from styles import colors, fonts
 from styles.theme import theme_manager
 from widgets.buttons import CyberButton
@@ -43,7 +44,7 @@ class SettingsPage(ctk.CTkFrame):
         self.theme_switch.pack(side="right", padx=15)
         
         # Accent Selection
-        self.accent_frame = self.create_setting_row("Accent Theme Color", "Update the color highlighting of buttons, rings and active widgets.")
+        self.accent_frame = self.create_setting_row("Accent Theme Color", "Accent color changes are not implemented.")
         self.accent_combo = ctk.CTkComboBox(
             self.accent_frame,
             values=["Cyber Blue", "Emerald Green", "Hazard Yellow", "Crimson Red"],
@@ -58,6 +59,7 @@ class SettingsPage(ctk.CTkFrame):
             height=30
         )
         self.accent_combo.set("Cyber Blue")
+        self.accent_combo.configure(state="disabled")
         self.accent_combo.pack(side="right", padx=15)
         
         # Divider
@@ -67,8 +69,11 @@ class SettingsPage(ctk.CTkFrame):
         self.create_section_header("SECURITY AUDIT AUTOMATION")
         
         # Export path
-        self.path_frame = self.create_setting_row("Audit Report Folder", "Set target directory where generated PDF/JSON summaries are stored.")
-        self.path_val = ctk.StringVar(value="C:/Users/User/Documents/StegDetect_Reports")
+        self.path_frame = self.create_setting_row(
+            "Report Folder",
+            "Report output currently uses the project reports folder; custom paths are not connected.",
+        )
+        self.path_val = ctk.StringVar(value=str(REPORT_FOLDER))
         
         self.path_entry = ctk.CTkEntry(
             self.path_frame,
@@ -93,24 +98,30 @@ class SettingsPage(ctk.CTkFrame):
         self.btn_browse.pack(side="left")
         
         # Switched auto saves
-        self.save_frame = self.create_setting_row("Auto-Export Scan Summaries", "Automatically write JSON logs immediately upon scan completion.")
+        self.save_frame = self.create_setting_row(
+            "Automatic Report Export (not implemented)",
+            "Scans do not automatically export reports.",
+        )
         self.save_switch = ctk.CTkSwitch(
             self.save_frame,
-            text="Enabled",
+            text="Not implemented",
             font=fonts.BODY_BOLD_FONT,
             progress_color=colors.PRIMARY
         )
-        self.save_switch.select()
+        self.save_switch.configure(state="disabled")
         self.save_switch.pack(side="right", padx=15)
         
-        # Switched audio channels depth
-        self.audio_frame = self.create_setting_row("Deep Audio Channel Inspection", "Decrypt and sweep compressed audio bits (increases scan latency).")
+        self.audio_frame = self.create_setting_row(
+            "Deep Audio Inspection (not implemented)",
+            "Audio detection does not decrypt or inspect compressed payload bits.",
+        )
         self.audio_switch = ctk.CTkSwitch(
             self.audio_frame,
-            text="Disabled",
+            text="Not implemented",
             font=fonts.BODY_BOLD_FONT,
             progress_color=colors.PRIMARY
         )
+        self.audio_switch.configure(state="disabled")
         self.audio_switch.pack(side="right", padx=15)
         
         # Divider
@@ -123,9 +134,9 @@ class SettingsPage(ctk.CTkFrame):
         self.telemetry_box.pack(fill="x", padx=15, pady=5)
         
         specs = [
-            ("Database Version:", "v2026.07.22 (Up to Date)"),
-            ("License Type:", "Proprietary Professional"),
-            ("Active Classifiers:", "F5-Statistical-Entropy, CNN-Deep-LSB, Echo-Phase-Acoustic")
+            ("Feature Schema:", "43 numeric features"),
+            ("License:", "Not declared"),
+            ("Detection:", "Statistical detectors, optional Random Forest")
         ]
         
         for lbl_txt, val_txt in specs:
@@ -200,8 +211,8 @@ class SettingsPage(ctk.CTkFrame):
     def save_settings(self):
         messagebox.showinfo(
             "System Configuration", 
-            "Preferences updated successfully!\n\n"
-            "Modifications have been written to registry settings config."
+            "Preferences are not persisted yet. Appearance changes apply to this session; "
+            "the other settings are not connected to application behavior."
         )
         
     def refresh_page(self):

@@ -331,10 +331,15 @@ class ResultsPage(ctk.CTkFrame):
         self.btn_folder.configure(state="normal" if has_report else "disabled")
         
         # Draw Matplotlib Graphs inside Tabs
-        # Tab 2: Entropy Histogram plot
+        # Tab 2: Entropy Histogram plot - use real entropy data from scan_store
         for child in self.entropy_chart_box.winfo_children():
             child.destroy()
-        entropy_plot = ChartPlaceholder(self.entropy_chart_box, chart_type="entropy_hist")
+        entropy_data = scan_store.get_entropy_values()
+        entropy_plot = ChartPlaceholder(
+            self.entropy_chart_box,
+            chart_type="entropy_hist",
+            data=entropy_data
+        )
         entropy_plot.pack(fill="both", expand=True)
         
         # Tab 3: Noise pattern plot

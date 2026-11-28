@@ -6,26 +6,9 @@ Persistent scan history store.
 
 Why this exists
 ----------------
-``utils/dummy_data.py`` is an in-memory-only mock database: every entry
-disappears the moment the app closes, and it was never meant to hold
-real detection results. ``ScanningPage`` was already appending real
-Unified Result Objects (see ``services/backend_bridge.py``) into that
-same in-memory list, which meant:
-
-  * real scans vanished on restart
-  * real scans were permanently mixed in with 6 hardcoded demo rows
-  * Dashboard / History stats were computed from that mixed, volatile list
-
-This module replaces that role. It is a thin, dependency-free JSON-file
-store that:
-
-  1. Seeds itself once from ``dummy_data.MOCK_SCANS_BASE`` so the UI
-     still looks populated on a completely fresh install (nice for demos).
-  2. Persists every real completed scan to disk (``data/scan_history.json``
-     next to the project root) so history survives app restarts.
-  3. Exposes the same shape of helper functions the pages already expect
-     (``get_stats``, ``get_recent_scans``, ``add_scan``, ``delete_scan``)
-     so page code changes are minimal.
+This module stores actual completed scans in a JSON file under
+``gui/data/scan_history.json``. A new installation starts with an empty
+history; no sample or synthetic scan results are seeded.
 
 The GUI pages import ONLY this module for history data — never the
 backend or ``dummy_data`` directly — preserving the existing
@@ -41,22 +24,17 @@ import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from utils import dummy_data
-
 log = logging.getLogger("stegdetect.scan_store")
 
-# Store the history file inside the frontend project's own "data" folder,
-# next to (not inside) the backend, so it works regardless of where the
-# backend lives on this machine.
 _DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 _STORE_PATH = _DATA_DIR / "scan_history.json"
 
-_lock = threading.Lock()
+_lock = threading.RLock()
 _cache: Optional[List[Dict[str, Any]]] = None
 
 
 def _ensure_loaded() -> List[Dict[str, Any]]:
-    """Load the store from disk on first use, seeding demo data if needed."""
+    """Load existing history, or initialize an empty store on first use."""
     global _cache
     if _cache is not None:
         return _cache
@@ -78,9 +56,7 @@ def _ensure_loaded() -> List[Dict[str, Any]]:
                 )
                 _cache = []
         else:
-            # First run: seed with the existing demo rows so the UI isn't
-            # empty, and so this remains visually identical to before.
-            _cache = [dict(row) for row in dummy_data.MOCK_SCANS_BASE]
+            _cache = []
             _save()
 
         return _cache
@@ -103,7 +79,7 @@ def _save() -> None:
 # ---------------------------------------------------------------------------
 
 def get_all_scans() -> List[Dict[str, Any]]:
-    """Return every stored scan (real + any seeded demo rows), newest last."""
+    """Return every stored scan, newest last."""
     return list(_ensure_loaded())
 
 
@@ -155,3 +131,57 @@ def clear_all() -> None:
     with _lock:
         _cache = []
         _save()
+
+
+def get_daily_scan_counts(days: int = 7) -> Dict[str, int]:
+    """
+    Aggregate scan counts by date for the last N days.
+    Returns a dict with date strings as keys and scan counts as values.
+    """
+    from datetime import datetime, timedelta
+
+    scans = _ensure_loaded()
+    if not scans:
+        return {}
+
+    # Calculate date range
+    today = datetime.now()
+    date_counts = {}
+
+    # Initialize all days with 0
+    for i in range(days):
+        date = today - timedelta(days=days - 1 - i)
+        date_str = date.strftime("%Y-%m-%d")
+        date_counts[date_str] = 0
+
+    # Count scans per date
+    for scan in scans:
+        date_str = scan.get("date", "")
+        if date_str:
+            # Extract just the date part (YYYY-MM-DD)
+            scan_date = date_str.split()[0] if " " in date_str else date_str
+            if scan_date in date_counts:
+                date_counts[scan_date] += 1
+
+    return date_counts
+
+
+def get_entropy_values() -> Dict[str, list]:
+    """
+    Extract entropy values from all scans, separated by status.
+    Returns {"clean": [...], "stego": [...]} with actual entropy values.
+    """
+    scans = _ensure_loaded()
+    clean_entropies = []
+    stego_entropies = []
+
+    for scan in scans:
+        entropy = scan.get("entropy")
+        if isinstance(entropy, (int, float)):
+            status = scan.get("status", "").lower()
+            if status == "safe":
+                clean_entropies.append(float(entropy))
+            elif status in ("threat", "suspicious"):
+                stego_entropies.append(float(entropy))
+
+    return {"clean": clean_entropies, "stego": stego_entropies}

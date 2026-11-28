@@ -6,12 +6,38 @@ from pathlib import Path
 from typing import Any, Dict, Optional, Union
 
 from config import REPORT_FOLDER
+from steganography.metrics import evaluate_steganography
+from steganography.validation import IMAGE_PAYLOAD_HEADER_SIZE_BYTES
 
 _LAST_REPORT: Optional[Dict[str, Any]] = None
 
 
-def generate_report(result: Optional[Dict[str, Any]]) -> Dict[str, Any]:
-    """Generate a structured report from a detector result dictionary."""
+def generate_report(
+    result: Optional[Dict[str, Any]],
+    *,
+    cover_image_path: Optional[Union[str, Path]] = None,
+    stego_image_path: Optional[Union[str, Path]] = None,
+    secret_image_path: Optional[Union[str, Path]] = None,
+) -> Dict[str, Any]:
+    """Generate a report, optionally evaluating a supplied cover/stego/image-payload trio.
+
+    Image metrics are included only when all three image paths are supplied.
+    Existing callers that provide only detector results retain the original
+    report shape.
+    """
+    supplied_metric_paths = (
+        cover_image_path,
+        stego_image_path,
+        secret_image_path,
+    )
+    if any(path is not None for path in supplied_metric_paths) and not all(
+        path is not None for path in supplied_metric_paths
+    ):
+        raise ValueError(
+            "Cover, stego, and secret image paths must all be provided to "
+            "include steganography metrics."
+        )
+
     payload = result if isinstance(result, dict) else {}
 
     analysis_result = payload.get("analysis_result")
@@ -50,6 +76,32 @@ def generate_report(result: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         "overall_verdict": overall_verdict,
         "message": message,
     }
+    if (
+        cover_image_path is not None
+        and stego_image_path is not None
+        and secret_image_path is not None
+    ):
+        metrics = evaluate_steganography(
+            cover_image_path,
+            stego_image_path,
+            secret_image_path,
+        )
+        capacity_bits = int(metrics["capacity_bits"])
+        maximum_payload_bytes = max(
+            0,
+            (capacity_bits - IMAGE_PAYLOAD_HEADER_SIZE_BYTES * 8) // 8,
+        )
+        report["steganography_metrics"] = {
+            "mse": metrics["mse"],
+            "psnr": metrics["psnr"],
+            "ssim": metrics["ssim"],
+            "payload_size": metrics["payload_bytes"],
+            "payload_size_unit": "bytes",
+            "maximum_capacity": maximum_payload_bytes,
+            "maximum_capacity_unit": "bytes",
+            "capacity_utilization": metrics["capacity_percentage"],
+            "capacity_utilization_unit": "percent",
+        }
 
     global _LAST_REPORT
     _LAST_REPORT = report

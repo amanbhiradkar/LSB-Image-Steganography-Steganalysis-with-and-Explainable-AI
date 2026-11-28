@@ -6,3 +6,7 @@ from .results import ResultsPage
 from .history import HistoryPage
 from .settings import SettingsPage
 from .about import AboutPage
+from .lsb_steganography import LSBSteganographyPage
+from .experimental_evaluation import ExperimentalEvaluationPage
+from .comparative_analysis import ComparativeAnalysisPage
+from .security_evaluation import SecurityEvaluationPage

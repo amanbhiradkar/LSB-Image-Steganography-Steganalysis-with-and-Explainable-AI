@@ -1,20 +1,11 @@
 """Main application entry point for the steganography detection tool."""
 
 import json
-import sys
 from pathlib import Path
-from typing import Any, Dict
-
-from pprint import pprint
 
 from processing.detection_service import analyze_file
 import report_generator
-
-GUI_ROOT = Path(__file__).resolve().parent / "gui"
-if str(GUI_ROOT) not in sys.path:
-    sys.path.insert(0, str(GUI_ROOT))
-
-from app import StegDetectApp
+from gui.app import StegDetectApp
 
 
 def analyze(file_path: str):

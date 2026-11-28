@@ -39,17 +39,7 @@ from typing import Any, Callable, Dict, Optional
 # Backend path resolution
 # ---------------------------------------------------------------------------
 
-_BACKEND_ROOT_CANDIDATES = [
-    Path(__file__).resolve().parents[2],
-    Path.cwd(),
-]
-
-for candidate in _BACKEND_ROOT_CANDIDATES:
-    if candidate.exists():
-        BACKEND_ROOT = candidate.resolve()
-        break
-else:
-    BACKEND_ROOT = Path.cwd().resolve()
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
 
 log = logging.getLogger("stegdetect.bridge")
 
@@ -303,7 +293,7 @@ def _build_ai_summary(
         return f"ML Predictor: {msg}"
 
     if label:
-        conf_str = f"{float(ml_conf) * 100:.1f}%" if ml_conf is not None else f"{confidence:.1f}%"
+        conf_str = f"{float(ml_conf):.1f}%" if ml_conf is not None else f"{confidence:.1f}%"
         return f"ML Classification: {label}  —  Confidence: {conf_str}"
 
     # Fallback: use detector-level confidence
@@ -318,12 +308,8 @@ def _build_dl_summary(raw_analysis: Dict[str, Any], confidence: float, status: s
     """
     Format the deep-learning model prediction block into a display string.
 
-    NOTE: the backend source for this project was not included alongside
-    the frontend, so the exact key a DL/CNN model result would be stored
-    under could not be confirmed against real backend code. This checks
-    the most likely key names defensively and falls back to an honest
-    "not provided" message rather than fabricating a value — never shows
-    a fake number where the real backend didn't supply one.
+    The current detection service does not provide a separate deep-learning
+    prediction. Keep the explicit fallback until such a model is implemented.
     """
     dl_prediction = (
         raw_analysis.get("dl_prediction")
@@ -627,6 +613,16 @@ class BackendBridge:
 
                 try:
                     raw_analysis = analyze_file(file_path)
+                    if not isinstance(raw_analysis, dict):
+                        raise ValueError("Detection service returned an invalid result")
+                    if not raw_analysis.get("success"):
+                        analysis_result = raw_analysis.get("analysis_result")
+                        message = (
+                            analysis_result.get("message")
+                            if isinstance(analysis_result, dict)
+                            else None
+                        )
+                        raise ValueError(message or "Detection service reported failure")
                 except Exception as exc:
                     self._stop and self._stop.set()  # stop pulse
                     error_callback(f"Detection failed: {exc}")
@@ -688,4 +684,17 @@ class BackendBridge:
 
         except Exception as exc:
             log.exception("Unexpected error in BackendBridge.execute")
-            error_callback(f"Unexpected error during analysis:\n{exc}")
+            if isinstance(exc, ModuleNotFoundError):
+                error_callback(
+                    f"Required backend module '{exc.name}' is unavailable from {BACKEND_ROOT}."
+                )
+            else:
+                error_callback(f"Unexpected error during analysis:\n{exc}")
+
+
+def analyze_image_security(file_path: str) -> Dict[str, Any]:
+    """Run the existing image detector through the backend bridge boundary."""
+    with _backend_on_path():
+        from image_detector import analyze_image  # type: ignore
+
+        return analyze_image(file_path)

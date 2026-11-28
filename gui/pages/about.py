@@ -58,10 +58,9 @@ class AboutPage(ctk.CTkFrame):
         # Description
         self.desc_lbl = ctk.CTkLabel(
             self.card,
-            text="StegDetect AI is a state-of-the-art intelligent steganography detection client suite. "
-                 "Engineered to analyze, inspect, and expose hidden payloads inside image bitplanes, "
-                 "audio waves, video motion frames, spreadsheets, text formats, and document streams "
-                 "using advanced statistical analysis and neural network models.",
+            text="StegDetect AI provides statistical screening for possible hidden content in supported "
+                 "images, audio, video, PDF, Office, and text files. Results are indicative and are not "
+                 "a guarantee that a file is safe or contains steganography.",
             font=fonts.BODY_FONT,
             text_color=colors.TEXT_SECONDARY,
             wraplength=480,
@@ -74,10 +73,10 @@ class AboutPage(ctk.CTkFrame):
         self.details_box.pack(fill="x", padx=40, pady=15)
         
         specs = [
-            ("Core Architect:", DEVELOPER),
-            ("License Scope:", LICENSE),
-            ("Platform Framework:", "Python 3.12 / CustomTkinter v6.0 / Matplotlib"),
-            ("Operation Mode:", "Frontend Telemetry Console (Phase 1)")
+            ("Maintainers:", DEVELOPER),
+            ("License:", LICENSE),
+            ("Platform:", "Python / CustomTkinter"),
+            ("Detection:", "Statistical heuristics + optional Random Forest")
         ]
         
         for lbl_txt, val_txt in specs:
@@ -93,7 +92,7 @@ class AboutPage(ctk.CTkFrame):
         # Bottom Copyright
         self.copyright_lbl = ctk.CTkLabel(
             self.card,
-            text="© 2026 QuantumCyber Labs. All rights reserved.",
+            text="Choose and add a license before public distribution.",
             font=fonts.MONO_SMALL_FONT,
             text_color=colors.TEXT_SECONDARY
         )

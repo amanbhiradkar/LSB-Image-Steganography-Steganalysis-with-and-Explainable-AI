@@ -1,114 +1,65 @@
-# =====================================
-# Python
-# =====================================
+# Python bytecode and tool caches
 __pycache__/
+**/__pycache__/
 *.py[cod]
 *$py.class
-*.pyo
-*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.cache/
 
-# =====================================
-# Virtual Environment
-# =====================================
+# Virtual environments
 .venv/
+.venv-1/
 venv/
 env/
 ENV/
 
-# =====================================
-# Environment Variables
-# =====================================
+# Local secrets (keep .env.example templates shareable)
 .env
 .env.*
+!.env.example
 
-# =====================================
-# Logs
-# =====================================
-logs/
-*.log
-
-# =====================================
-# Reports & Generated Output
-# =====================================
-reports/
-outputs/
-uploads/
-
-# =====================================
-# Datasets (Training Data)
-# =====================================
-# Training datasets
-datasets/
-
-# Do NOT ignore the dataset module
-# dataset/
-
-# =====================================
-# Testing Cache
-# =====================================
-.pytest_cache/
-.coverage
-coverage.xml
-htmlcov/
-
-# =====================================
-# Jupyter Notebook
-# =====================================
-.ipynb_checkpoints/
-
-# =====================================
-# VS Code / PyCharm
-# =====================================
-.vscode/
+# Editor and operating-system files
 .idea/
-
-# =====================================
-# OS Files
-# =====================================
+.vscode/settings.json
 .DS_Store
 Thumbs.db
+Desktop.ini
 
-# =====================================
-# Build & Packaging
-# =====================================
+# Runtime data and logs
+logs/
+*.log
+uploads/
+data/scan_history.json
+gui/data/scan_history.json
+
+# Generated reports and evaluation output (source/report code remains tracked)
+reports/*.json
+reports/*.csv
+experiments/results/*.csv
+comparative_analysis/results/*.csv
+security_evaluation/results/*.csv
+
+# Local raw test split; metadata, labels, models, source code, and other
+# datasets remain eligible for tracking.
+datasets/stego_dataset_v1/test/
+
+# Build/package output
 build/
 dist/
 *.egg-info/
 *.egg
 
-# =====================================
-# Temporary Files
-# =====================================
+# Temporary/editor files
+/tmp_phase9/
 *.tmp
 *.temp
 *.bak
 *.swp
 *.swo
-
-# =====================================
-# Machine Learning Models (Optional)
-# Uncomment these if your trained models
-# are too large to upload.
-# =====================================
-# *.keras
-# *.h5
-# *.pth
-# *.pt
-# *.pkl
-# *.joblib
-
-# =====================================
-# Miscellaneous
-# =====================================
-.cache/
-# Development / AI handoff files
-gui/CHANGELOG.md
-gui/NEXT_STEPS.md
-gui/PROJECT_STATE.json
-gui/SESSION_HANDOFF.md
-gui/utils/dummy_data.py
-
-# Test/sample files
-test_files/
-# Test/sample files
-test_files/
+*.orig
+*~

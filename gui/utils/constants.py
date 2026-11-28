@@ -3,15 +3,15 @@
 PROJECT_NAME = "StegDetect AI"
 VERSION = "1.0.0"
 BUILD_ID = "SD-2026.07.22.A"
-DEVELOPER = "QuantumCyber Labs"
-LICENSE = "Proprietary Commercial License"
+DEVELOPER = "Project contributors"
+LICENSE = "No license declared"
 
 SUPPORTED_FORMATS = {
-    "Images": [".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp", ".tiff"],
-    "Audio": [".mp3", ".wav", ".flac", ".ogg", ".m4a"],
-    "Video": [".mp4", ".mkv", ".avi", ".mov", ".flv"],
+    "Images": [".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tif", ".tiff"],
+    "Audio": [".mp3", ".wav", ".flac"],
+    "Video": [".mp4", ".mkv", ".avi", ".mov", ".wmv"],
     "Documents": [".pdf", ".docx", ".xlsx", ".pptx"],
-    "Text": [".txt", ".md", ".csv", ".json", ".log"]
+    "Text": [".txt", ".csv", ".json", ".xml", ".md", ".log", ".ini"]
 }
 
 # Mapping of file categories to default icons
@@ -31,6 +31,6 @@ SCANNING_STEPS = [
     "Performing Structural Discrepancy Scans...",
     "Executing Statistical Entropy Profiling...",
     "Running Least Significant Bit (LSB) Extraction...",
-    "Triggering Deep Learning Prediction Models (Mocked)...",
-    "Consolidating Threat Assessment Reports..."
+    "Running detector-derived ML classification when a compatible model is available...",
+    "Preparing the analysis report..."
 ]

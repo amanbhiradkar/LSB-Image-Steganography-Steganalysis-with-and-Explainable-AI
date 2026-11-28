@@ -1,4 +1,3 @@
-
 """Build a training CSV dataset from the downloaded stego dataset."""
 
 import csv
@@ -21,8 +20,20 @@ def _resolve_dataset_folders(datasets_root: Path) -> Tuple[Path, Path]:
     if not datasets_root.exists():
         raise FileNotFoundError(f"Datasets directory not found: {datasets_root}")
 
+    train_folder = datasets_root / "train"
+    if train_folder.is_dir():
+        for clean_name in ("cover", "clean"):
+            clean_folder = train_folder / clean_name
+            stego_folder = train_folder / "stego"
+            if clean_folder.is_dir() and stego_folder.is_dir():
+                return clean_folder, stego_folder
+
     for folder_path in sorted(datasets_root.rglob("*")):
         if not folder_path.is_dir():
+            continue
+
+        relative_parts = folder_path.relative_to(datasets_root).parts
+        if any(part.lower() in {"test", "val", "validation"} for part in relative_parts):
             continue
 
         if folder_path.name.lower() == "stego":
@@ -37,14 +48,6 @@ def _resolve_dataset_folders(datasets_root: Path) -> Tuple[Path, Path]:
             stego_candidate = parent / "stego"
             if stego_candidate.exists() and stego_candidate.is_dir():
                 return folder_path, stego_candidate
-
-    for split_name in ("train", "test", "val"):
-        split_folder = datasets_root / split_name
-        if split_folder.exists() and split_folder.is_dir():
-            cover_folder = split_folder / "cover"
-            stego_folder = split_folder / "stego"
-            if cover_folder.exists() and cover_folder.is_dir() and stego_folder.exists() and stego_folder.is_dir():
-                return cover_folder, stego_folder
 
     raise FileNotFoundError(
         f"Could not locate a clean/stego dataset pair under {datasets_root}"
@@ -134,6 +137,13 @@ def main() -> None:
             failed_sum += result.get("failed", 0)
             datasets_processed += 1
             per_dataset_csvs.append(temp_csv)
+
+        if successful_sum == 0:
+            raise ValueError(
+                "No valid training samples were produced. Check that labeled "
+                "clean/stego files exist in a training split; the existing "
+                f"training CSV was left unchanged: {final_output_csv}"
+            )
 
         dataset_size = _combine_csv_files(per_dataset_csvs, final_output_csv)
 

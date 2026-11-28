@@ -16,7 +16,11 @@ from pages import (
     ResultsPage,
     HistoryPage,
     SettingsPage,
-    AboutPage
+    AboutPage,
+    LSBSteganographyPage,
+    ExperimentalEvaluationPage,
+    ComparativeAnalysisPage,
+    SecurityEvaluationPage,
 )
 from controllers.detection_controller import DetectionController
 
@@ -119,6 +123,10 @@ class StegDetectApp(ctk.CTk):
         
         self.pages["Settings"] = SettingsPage(self.content_viewport, navigate_to=self.show_page)
         self.pages["About"] = AboutPage(self.content_viewport, navigate_to=self.show_page)
+        self.pages["LSB Steganography"] = LSBSteganographyPage(self.content_viewport)
+        self.pages["Experimental Evaluation"] = ExperimentalEvaluationPage(self.content_viewport)
+        self.pages["Comparative Analysis"] = ComparativeAnalysisPage(self.content_viewport)
+        self.pages["Security Evaluation"] = SecurityEvaluationPage(self.content_viewport)
         
         # Make all pages fill the viewport container (grid them, but hide by default)
         for page_name, page_frame in self.pages.items():
@@ -167,6 +175,14 @@ class StegDetectApp(ctk.CTk):
             self.status_bar.set_status("Analysis Complete | Signatures plotted", "success")
         elif page_name == "Report History":
             self.status_bar.set_status("Security Logs Database loaded", "info")
+        elif page_name == "LSB Steganography":
+            self.status_bar.set_status("LSB embedding and extraction tools ready", "info")
+        elif page_name == "Experimental Evaluation":
+            self.status_bar.set_status("Experimental evaluation system ready", "info")
+        elif page_name == "Comparative Analysis":
+            self.status_bar.set_status("Comparative analysis system ready", "info")
+        elif page_name == "Security Evaluation":
+            self.status_bar.set_status("Security evaluation system ready", "info")
         else:
             self.status_bar.set_status("System Configuration active", "info")
 
